@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, Send, Sparkles, X } from "lucide-react";
+import { extractApiError, getApiUrl } from "@/lib/api-client";
 
 interface ChatMessage {
   id: number;
@@ -38,18 +39,22 @@ export default function AskFayzaWidget() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/ask-fayza", {
+      const res = await fetch(getApiUrl("/api/ask-fayza"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: clean }),
       });
-      const data = (await res.json()) as { answer?: string; error?: string };
+      const data = (await res.json()) as {
+        answer?: string;
+        error?: string;
+        detail?: string;
+      };
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now() + 1,
           sender: "assistant",
-          text: data.answer ?? data.error ?? "Unable to answer right now.",
+          text: data.answer ?? extractApiError(data, "Unable to answer right now."),
         },
       ]);
     } catch {

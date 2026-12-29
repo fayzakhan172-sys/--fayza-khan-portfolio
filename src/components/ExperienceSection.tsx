@@ -3,10 +3,17 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Award, Building2, Calendar, CheckCircle2, MapPin } from "lucide-react";
-import { EXPERIENCES } from "@/data/portfolio";
+import { EXPERIENCES, ExperienceItem } from "@/data/portfolio";
 import SectionHeader from "./SectionHeader";
+import SpotlightCard from "./SpotlightCard";
 
-export default function ExperienceSection() {
+interface ExperienceSectionProps {
+  experiences?: ExperienceItem[];
+}
+
+export default function ExperienceSection({
+  experiences = EXPERIENCES,
+}: ExperienceSectionProps) {
   const [certPreview, setCertPreview] = useState<{ url: string; title: string } | null>(null);
 
   return (
@@ -19,15 +26,16 @@ export default function ExperienceSection() {
         />
 
         <div className="grid gap-6 md:grid-cols-2">
-          {EXPERIENCES.map((exp, idx) => (
+          {experiences.map((exp, idx) => (
             <motion.article
               key={exp.id}
               initial={{ opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.45, delay: idx * 0.08 }}
-              className="group flex flex-col justify-between rounded-3xl glass p-6 sm:p-7 transition duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:shadow-glow"
+              className="transition duration-300 hover:-translate-y-1"
             >
+              <SpotlightCard className="h-full rounded-3xl glass p-6 sm:p-7 hover:border-cyan-400/40 hover:shadow-glow">
               <div>
                 {/* Header */}
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -133,6 +141,7 @@ export default function ExperienceSection() {
                   </div>
                 )}
               </div>
+              </SpotlightCard>
             </motion.article>
           ))}
         </div>

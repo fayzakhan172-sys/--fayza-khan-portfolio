@@ -14,13 +14,18 @@ import {
   Terminal,
 } from "lucide-react";
 import { BEYOND_WORK, PERSONAL_INFO } from "@/data/portfolio";
+import { extractApiError, getApiUrl } from "@/lib/api-client";
 import SectionHeader from "./SectionHeader";
 
 interface BeyondAndContactProps {
   onOpenTerminal: () => void;
+  resumeUrl?: string;
 }
 
-export default function BeyondAndContact({ onOpenTerminal }: BeyondAndContactProps) {
+export default function BeyondAndContact({
+  onOpenTerminal,
+  resumeUrl = PERSONAL_INFO.resumeUrl,
+}: BeyondAndContactProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -35,17 +40,21 @@ export default function BeyondAndContact({ onOpenTerminal }: BeyondAndContactPro
     setStatus({ type: "sending" });
 
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch(getApiUrl("/api/contact"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, subject, message }),
       });
-      const data = (await res.json()) as { message?: string; error?: string };
+      const data = (await res.json()) as {
+        message?: string;
+        error?: string;
+        detail?: string;
+      };
 
       if (!res.ok) {
         setStatus({
           type: "error",
-          text: data.error ?? "Please check your inputs and try again.",
+          text: extractApiError(data, "Please check your inputs and try again."),
         });
         return;
       }
@@ -184,7 +193,7 @@ export default function BeyondAndContact({ onOpenTerminal }: BeyondAndContactPro
                   Recruiters can also access full contact details inside the ATS Resume PDF.
                   <div className="mt-3">
                     <a
-                      href={PERSONAL_INFO.resumeUrl}
+                      href={resumeUrl}
                       download="Fayza-Khan-Resume.pdf"
                       className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2 font-semibold text-white"
                     >

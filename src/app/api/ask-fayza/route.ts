@@ -1,15 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  CERTIFICATES,
+  CertificateItem,
   EDUCATION,
-  EXPERIENCES,
+  ExperienceItem,
   PERSONAL_INFO,
   PROJECTS,
   SHERYIANS_JOURNEY,
   SKILL_CATEGORIES,
 } from "@/data/portfolio";
+import { getMergedPortfolioData } from "@/lib/portfolio-store";
 
-function answerFromVerifiedPortfolio(query: string): string {
+function answerFromVerifiedPortfolio(
+  query: string,
+  experiences: ExperienceItem[],
+  certificates: CertificateItem[]
+): string {
   const q = query.toLowerCase();
 
   if (q.includes("phone") || q.includes("number") || q.includes("mobile") || q.includes("call")) {
@@ -17,10 +22,10 @@ function answerFromVerifiedPortfolio(query: string): string {
   }
 
   if (q.includes("experience") || q.includes("intern") || q.includes("sriyaan") || q.includes("technotask") || q.includes("ecom") || q.includes("gg") || q.includes("work")) {
-    const expSummary = EXPERIENCES.map(
+    const expSummary = experiences.map(
       (e) => `• ${e.company} — ${e.role}${e.period ? ` (${e.period})` : ""}`
     ).join("\n");
-    return `Fayza Khan has experience across 4 separate organizations:\n${expSummary}\n\nHer latest role was a 6-month Paid Data Analyst Internship at Sriyaan Technologies (May 2026 – Oct 2026), working on ~1M-row datasets, Python, SQL, Power BI, and Excel reporting.`;
+    return `Fayza Khan has experience across ${experiences.length} separate organizations:\n${expSummary}\n\nHer latest Data Analytics role was a 6-month Paid Data Analyst Internship at Sriyaan Technologies (May 2026 – Oct 2026), working on ~1M-row datasets, Python, SQL, Power BI, and Excel reporting.`;
   }
 
   if (q.includes("education") || q.includes("mba") || q.includes("bcom") || q.includes("college") || q.includes("degree")) {
@@ -41,7 +46,7 @@ function answerFromVerifiedPortfolio(query: string): string {
   }
 
   if (q.includes("cert") || q.includes("sheryians") || q.includes("p-23") || q.includes("p23")) {
-    const certs = CERTIFICATES.map((c) => `• ${c.title} — ${c.organization} (${c.completionDate})`).join("\n");
+    const certs = certificates.map((c) => `• ${c.title} — ${c.organization} (${c.completionDate})`).join("\n");
     return `Certificates & Training:\n${certs}\n\nSheryians Journey: ${SHERYIANS_JOURNEY.batch} (${SHERYIANS_JOURNEY.duration}) — ${SHERYIANS_JOURNEY.heading}.`;
   }
 
@@ -60,6 +65,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Question is required." }, { status: 400 });
     }
 
+    const { experiences, certificates } = await getMergedPortfolioData();
     const groqKey = process.env.GROQ_API_KEY;
     if (groqKey) {
       const context = JSON.stringify({
@@ -71,10 +77,10 @@ export async function POST(request: NextRequest) {
           objective: PERSONAL_INFO.objective,
         },
         education: EDUCATION.map(({ photos, ...rest }) => rest),
-        experiences: EXPERIENCES,
+        experiences,
         skills: SKILL_CATEGORIES,
         projects: PROJECTS,
-        certificates: CERTIFICATES,
+        certificates,
         sheryians: SHERYIANS_JOURNEY,
       });
 
@@ -113,7 +119,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({
-      answer: answerFromVerifiedPortfolio(cleanQuestion),
+      answer: answerFromVerifiedPortfolio(cleanQuestion, experiences, certificates),
       source: "verified-portfolio-index",
     });
   } catch {

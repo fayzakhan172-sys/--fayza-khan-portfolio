@@ -1,16 +1,39 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import React, { Component, ReactNode, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class WebGLErrorBoundary extends Component<
+  { children: ReactNode },
+  ErrorBoundaryState
+> {
+  state: ErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-950/35 via-void to-cyan-950/30" />
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function CyberGlobe() {
   const globeRef = useRef<THREE.Group>(null);
   const ring1Ref = useRef<THREE.Mesh>(null);
   const ring2Ref = useRef<THREE.Mesh>(null);
 
-  // Deterministic Fibonacci sphere points for crisp data nodes
   const pointPositions = useMemo(() => {
     const count = 420;
     const positions = new Float32Array(count * 3);
@@ -44,7 +67,6 @@ function CyberGlobe() {
 
   return (
     <group ref={globeRef}>
-      {/* Wireframe inner sphere */}
       <mesh>
         <icosahedronGeometry args={[1.82, 3]} />
         <meshBasicMaterial
@@ -55,7 +77,6 @@ function CyberGlobe() {
         />
       </mesh>
 
-      {/* Glowing core */}
       <mesh>
         <sphereGeometry args={[1.35, 32, 32]} />
         <meshStandardMaterial
@@ -69,14 +90,11 @@ function CyberGlobe() {
         />
       </mesh>
 
-      {/* Data point cloud around globe */}
       <points>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
-            count={pointPositions.length / 3}
-            array={pointPositions}
-            itemSize={3}
+            args={[pointPositions, 3]}
           />
         </bufferGeometry>
         <pointsMaterial
@@ -88,13 +106,11 @@ function CyberGlobe() {
         />
       </points>
 
-      {/* Orbital ring 1 */}
       <mesh ref={ring1Ref} rotation={[Math.PI / 3, 0.3, 0]}>
         <torusGeometry args={[2.35, 0.012, 16, 120]} />
         <meshBasicMaterial color="#a855f7" transparent opacity={0.55} />
       </mesh>
 
-      {/* Orbital ring 2 */}
       <mesh ref={ring2Ref} rotation={[-Math.PI / 4, -0.4, 0]}>
         <torusGeometry args={[2.65, 0.01, 16, 120]} />
         <meshBasicMaterial color="#06b6d4" transparent opacity={0.4} />
@@ -132,20 +148,22 @@ function FloatingNodes() {
 
 export default function HeroScene3D() {
   return (
-    <div className="absolute inset-0 pointer-events-auto">
-      <Canvas
-        camera={{ position: [0, 0, 6.2], fov: 46 }}
-        dpr={[1, 1.75]}
-        gl={{ antialias: true, alpha: true }}
-      >
-        <ambientLight intensity={0.65} />
-        <pointLight position={[6, 6, 6]} intensity={2.2} color="#22d3ee" />
-        <pointLight position={[-6, -4, 4]} intensity={2.0} color="#a855f7" />
-        <Stars radius={45} depth={30} count={1400} factor={2.6} saturation={0.3} fade speed={0.8} />
-        <CyberGlobe />
-        <FloatingNodes />
-        <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.35} />
-      </Canvas>
-    </div>
+    <WebGLErrorBoundary>
+      <div className="absolute inset-0 pointer-events-auto">
+        <Canvas
+          camera={{ position: [0, 0, 6.2], fov: 46 }}
+          dpr={[1, 1.75]}
+          gl={{ antialias: true, alpha: true }}
+        >
+          <ambientLight intensity={0.65} />
+          <pointLight position={[6, 6, 6]} intensity={2.2} color="#22d3ee" />
+          <pointLight position={[-6, -4, 4]} intensity={2.0} color="#a855f7" />
+          <Stars radius={45} depth={30} count={1400} factor={2.6} saturation={0.3} fade speed={0.8} />
+          <CyberGlobe />
+          <FloatingNodes />
+          <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.35} />
+        </Canvas>
+      </div>
+    </WebGLErrorBoundary>
   );
 }

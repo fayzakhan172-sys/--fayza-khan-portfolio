@@ -11,8 +11,15 @@ import {
   SHERYIANS_JOURNEY,
 } from "@/data/portfolio";
 import SectionHeader from "./SectionHeader";
+import SpotlightCard from "./SpotlightCard";
 
-export default function MemoriesAndCertificates() {
+interface MemoriesAndCertificatesProps {
+  certificates?: CertificateItem[];
+}
+
+export default function MemoriesAndCertificates({
+  certificates = CERTIFICATES,
+}: MemoriesAndCertificatesProps) {
   const [galleryFilter, setGalleryFilter] = useState<
     "All" | "Sheryians P-23" | "MBA — Bansal Institute"
   >("All");
@@ -166,15 +173,15 @@ export default function MemoriesAndCertificates() {
           />
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {CERTIFICATES.map((cert, idx) => (
+            {certificates.map((cert, idx) => (
               <motion.div
                 key={cert.id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.45, delay: idx * 0.1 }}
-                className="flex flex-col justify-between overflow-hidden rounded-3xl glass border border-white/10 transition hover:border-purple-400/50 hover:shadow-glow"
               >
+                <SpotlightCard className="h-full rounded-3xl glass border border-white/10 transition hover:border-purple-400/50 hover:shadow-glow">
                 <div>
                   <div className="relative aspect-[16/10] overflow-hidden border-b border-white/10 bg-slate-900">
                     {cert.fileType === "image" ? (
@@ -234,6 +241,7 @@ export default function MemoriesAndCertificates() {
                     </a>
                   </div>
                 </div>
+                </SpotlightCard>
               </motion.div>
             ))}
           </div>

@@ -12,6 +12,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { PERSONAL_INFO } from "@/data/portfolio";
+import HeroMiniTerminal from "./HeroMiniTerminal";
 
 const HeroScene3D = dynamic(() => import("./HeroScene3D"), {
   ssr: false,
@@ -22,6 +23,9 @@ const HeroScene3D = dynamic(() => import("./HeroScene3D"), {
 
 interface HeroSectionProps {
   onOpenTerminal: () => void;
+  experienceCount: number;
+  certificateCount: number;
+  resumeUrl?: string;
 }
 
 const FLOATING_BADGES = [
@@ -31,7 +35,12 @@ const FLOATING_BADGES = [
   { label: "GenAI / RAG", pos: "bottom-8 -right-4 sm:-right-8", delay: 1.2, color: "border-emerald-400/40 text-emerald-200" },
 ];
 
-export default function HeroSection({ onOpenTerminal }: HeroSectionProps) {
+export default function HeroSection({
+  onOpenTerminal,
+  experienceCount,
+  certificateCount,
+  resumeUrl = PERSONAL_INFO.resumeUrl,
+}: HeroSectionProps) {
   return (
     <section
       id="top"
@@ -89,7 +98,7 @@ export default function HeroSection({ onOpenTerminal }: HeroSectionProps) {
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
-                href={PERSONAL_INFO.resumeUrl}
+                href={resumeUrl}
                 download="Fayza-Khan-Resume.pdf"
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-500 px-5 py-3 text-sm font-semibold text-white shadow-glow transition hover:scale-[1.02] hover:brightness-110"
               >
@@ -198,6 +207,19 @@ export default function HeroSection({ onOpenTerminal }: HeroSectionProps) {
             </div>
           </motion.div>
         </div>
+
+        {/* Always-Visible Hybrid Terminal & Verified Impact Strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.25 }}
+        >
+          <HeroMiniTerminal
+            onExpand={onOpenTerminal}
+            experienceCount={experienceCount}
+            certificateCount={certificateCount}
+          />
+        </motion.div>
       </div>
     </section>
   );

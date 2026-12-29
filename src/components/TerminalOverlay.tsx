@@ -5,17 +5,23 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CornerDownLeft, Minimize2, Sparkles, Terminal as TerminalIcon, X } from "lucide-react";
 import {
   CERTIFICATES,
+  CertificateItem,
   EDUCATION,
   EXPERIENCES,
+  ExperienceItem,
   PERSONAL_INFO,
   PROJECTS,
   SHERYIANS_JOURNEY,
   SKILL_CATEGORIES,
 } from "@/data/portfolio";
+import { extractApiError, getApiUrl } from "@/lib/api-client";
 
 interface TerminalOverlayProps {
   isOpen: boolean;
   onClose: () => void;
+  experiences?: ExperienceItem[];
+  certificates?: CertificateItem[];
+  resumeUrl?: string;
 }
 
 interface TerminalLine {
@@ -50,7 +56,13 @@ const INITIAL_LINES: TerminalLine[] = [
   },
 ];
 
-export default function TerminalOverlay({ isOpen, onClose }: TerminalOverlayProps) {
+export default function TerminalOverlay({
+  isOpen,
+  onClose,
+  experiences = EXPERIENCES,
+  certificates = CERTIFICATES,
+  resumeUrl = PERSONAL_INFO.resumeUrl,
+}: TerminalOverlayProps) {
   const [lines, setLines] = useState<TerminalLine[]>(INITIAL_LINES);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
@@ -176,7 +188,7 @@ export default function TerminalOverlay({ isOpen, onClose }: TerminalOverlayProp
       appendLines([
         {
           kind: "output",
-          text: EXPERIENCES.map(
+          text: experiences.map(
             (e, i) =>
               `${i + 1}. ${e.company}\n   Role   : ${e.role}${e.period ? `\n   Period : ${e.period}` : ""}\n   Focus  : ${e.skillsHighlighted.join(", ")}`
           ).join("\n\n"),
@@ -228,7 +240,7 @@ export default function TerminalOverlay({ isOpen, onClose }: TerminalOverlayProp
       appendLines([
         {
           kind: "output",
-          text: CERTIFICATES.map(
+          text: certificates.map(
             (c, i) => `${i + 1}. ${c.title}\n   Org : ${c.organization} | Date: ${c.completionDate}`
           ).join("\n\n"),
         },
@@ -254,7 +266,7 @@ export default function TerminalOverlay({ isOpen, onClose }: TerminalOverlayProp
 
     if (cmd === "resume") {
       const a = document.createElement("a");
-      a.href = PERSONAL_INFO.resumeUrl;
+      a.href = resumeUrl;
       a.download = "Fayza-Khan-Resume.pdf";
       a.click();
       appendLines([
@@ -284,16 +296,20 @@ export default function TerminalOverlay({ isOpen, onClose }: TerminalOverlayProp
       }
       setBusy(true);
       try {
-        const res = await fetch("/api/ask-fayza", {
+        const res = await fetch(getApiUrl("/api/ask-fayza"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ question: arg }),
         });
-        const data = (await res.json()) as { answer?: string; error?: string };
+        const data = (await res.json()) as {
+          answer?: string;
+          error?: string;
+          detail?: string;
+        };
         appendLines([
           {
             kind: res.ok ? "accent" : "error",
-            text: data.answer ?? data.error ?? "No response received.",
+            text: data.answer ?? extractApiError(data, "No response received."),
           },
         ]);
       } catch {

@@ -22,6 +22,7 @@ import {
   SKILL_CATEGORIES,
 } from "@/data/portfolio";
 import SectionHeader from "./SectionHeader";
+import SpotlightCard from "./SpotlightCard";
 
 const SKILL_ICONS: Record<string, typeof Code2> = {
   programming: Code2,
@@ -105,8 +106,10 @@ export default function SkillsAndProjects() {
                   viewport={{ once: true, margin: "-50px" }}
                   transition={{ duration: 0.4, delay: idx * 0.06 }}
                   whileHover={{ y: -4 }}
-                  className={`rounded-3xl glass p-6 border ${ACCENT_RING[cat.accent]} transition`}
                 >
+                  <SpotlightCard
+                    className={`h-full rounded-3xl glass p-6 border ${ACCENT_RING[cat.accent]} transition`}
+                  >
                   <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-cyan-300">
                       <Icon className="h-5 w-5" />
@@ -128,6 +131,7 @@ export default function SkillsAndProjects() {
                       </span>
                     ))}
                   </div>
+                  </SpotlightCard>
                 </motion.div>
               );
             })}
@@ -172,8 +176,8 @@ export default function SkillsAndProjects() {
                   viewport={{ once: true, margin: "-50px" }}
                   transition={{ duration: 0.4, delay: idx * 0.06 }}
                   whileHover={{ rotateX: 3, rotateY: -3, y: -6 }}
-                  className="flex flex-col justify-between rounded-3xl glass p-6 border border-white/10 transition hover:border-cyan-400/50 hover:shadow-glow"
                 >
+                  <SpotlightCard className="h-full rounded-3xl glass p-6 border border-white/10 transition hover:border-cyan-400/50 hover:shadow-glow">
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500/20 to-cyan-500/20 border border-cyan-400/30 text-cyan-300">
@@ -243,6 +247,7 @@ export default function SkillsAndProjects() {
                       </a>
                     </div>
                   </div>
+                  </SpotlightCard>
                 </motion.div>
               ))}
             </div>

@@ -5,3 +5,11 @@ out/
 .env*.local
 *.tsbuildinfo
 next-env.d.ts
+
+# Python / FastAPI backend
+backend/.venv/
+backend/__pycache__/
+backend/*.pyc
+backend/.env
+backend/data/contact_messages.jsonl
+backend/storage/
